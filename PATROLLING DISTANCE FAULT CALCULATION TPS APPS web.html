@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Railway Fault Distance Calculator</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f7fb;
+      color: #222;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      color: #1d4f91;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+      background: #fff;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      background: #1d4f91;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 16px;
+      background: #eef5ff;
+      border-radius: 10px;
+      line-height: 1.8;
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .status-ok {
+      color: #0f7a35;
+      font-weight: bold;
+    }
+
+    .status-warning {
+      color: #b45309;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Railway Fault Distance Calculator</h1>
+
+    <h2>Location A Fault</h2>
+    <label for="locationA">Select Location A</label>
+    <select id="locationA">
+      <option value="557.340">GEMAS MPTSL (557.340 km)</option>
+      <option value="579.998">SEGAMAT FS (579.998 km)</option>
+      <option value="601.059">GENUANG MPTSL (601.059 km)</option>
+      <option value="618.137">BEKOK FS (618.137 km)</option>
+      <option value="650.092">PALOH MPTSL (650.092 km)</option>
+      <option value="678.087">RENGGAM FS (678.087 km)</option>
+      <option value="700.052">LAYANG MPTSL (700.052 km)</option>
+      <option value="722.455">SENAI FS (722.455 km)</option>
+      <option value="757.345">JB TCBL (757.345 km)</option>
+    </select>
+
+    <label for="relayA">Relay Fault Value A (km)</label>
+    <input id="relayA" type="text" inputmode="decimal" placeholder="Enter relay fault value A" />
+
+    <h2>Location B Fault</h2>
+    <label for="locationB">Select Location B</label>
+    <select id="locationB">
+      <option value="557.340">GEMAS MPTSL (557.340 km)</option>
+      <option value="579.998" selected>SEGAMAT FS (579.998 km)</option>
+      <option value="601.059">GENUANG MPTSL (601.059 km)</option>
+      <option value="618.137">BEKOK FS (618.137 km)</option>
+      <option value="650.092">PALOH MPTSL (650.092 km)</option>
+      <option value="678.087">RENGGAM FS (678.087 km)</option>
+      <option value="700.052">LAYANG MPTSL (700.052 km)</option>
+      <option value="722.455">SENAI FS (722.455 km)</option>
+      <option value="757.345">JB TCBL (757.345 km)</option>
+    </select>
+
+    <label for="relayB">Relay Fault Value B (km)</label>
+    <input id="relayB" type="text" inputmode="decimal" placeholder="Enter relay fault value B" />
+
+    <button id="calcBtn" type="button">Calculate</button>
+
+    <div class="result" id="result">
+      Result will appear here.
+    </div>
+
+    <div class="note">
+      Formula:<br>
+      Location A Fault = A + Relay A - 1 km<br>
+      Location B Fault = B - Relay B + 1 km
+    </div>
+  </div>
+
+  <script>
+    function readValue(id) {
+      return parseFloat(document.getElementById(id).value.trim().replace(",", "."));
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", function () {
+      const locationA = parseFloat(document.getElementById("locationA").value);
+      const locationB = parseFloat(document.getElementById("locationB").value);
+      const relayA = readValue("relayA");
+      const relayB = readValue("relayB");
+      const resultDiv = document.getElementById("result");
+
+      if (isNaN(relayA) || isNaN(relayB)) {
+        resultDiv.innerHTML = "Please enter both Relay Fault Value A and Relay Fault Value B.";
+        return;
+      }
+
+      const faultA = locationA + relayA - 1;
+      const faultB = locationB - relayB + 1;
+      const diff = Math.abs(faultA - faultB);
+
+      let statusText = "";
+      let statusClass = "";
+
+      if (faultA <= locationB && faultB >= locationA) {
+        statusText = "Fault within selected section.";
+        statusClass = "status-ok";
+      } else {
+        statusText = "Check relay value (possible outside section).";
+        statusClass = "status-warning";
+      }
+
+      resultDiv.innerHTML =
+        "<strong>PATROLLING START AT:</strong> " + faultA.toFixed(3) + " km<br>" +
+        "<strong>PATROLLING END AT:</strong> " + faultB.toFixed(3) + " km<br>" +
+        "<strong>DIFFERENCE:</strong> " + diff.toFixed(3) + " km<br>" +
+        "<strong>STATUS:</strong> <span class='" + statusClass + "'>" + statusText + "</span>";
+    });
+  </script>
+</body>
+</html>
